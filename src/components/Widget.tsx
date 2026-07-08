@@ -4,7 +4,7 @@ import { AppItem } from '../store';
 import { Trash2 } from 'lucide-react';
 import { useAppStore } from '../store';
 
-export default function Widget({ app }: { app: AppItem }) {
+export default React.memo(function Widget({ app }: { app: AppItem }) {
   const removeApp = useAppStore(state => state.removeApp);
   // @ts-ignore - dynamic icon loading
   const IconComponent = Icons[app.iconName] || Icons.HelpCircle;
@@ -36,4 +36,4 @@ export default function Widget({ app }: { app: AppItem }) {
       </div>
     </div>
   );
-}
+})

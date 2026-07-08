@@ -1,24 +1,34 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Search, Plus, Settings, FileText, Lock, LogIn, LogOut } from 'lucide-react';
+import { Search, Plus, Settings, FileText, Lock, LogIn, LogOut, CheckSquare } from 'lucide-react';
 import { useAppStore } from '../store';
 import Widget from './Widget';
 import SettingsModal from './SettingsModal';
 import DocsModal from './DocsModal';
 import AddAppModal from './AddAppModal';
+import TasksModal from './TasksModal';
+import UpdatePrompt from './UpdatePrompt';
 import { auth } from '../lib/firebase';
 import { GoogleAuthProvider, signInWithPopup, signOut } from 'firebase/auth';
+import { useTaskNotifications } from '../hooks/useTaskNotifications';
 
 export default function Dashboard() {
   const { t } = useTranslation();
-  const { apps, categories, pin, setLocked, user } = useAppStore();
+  const apps = useAppStore(state => state.apps);
+  const categories = useAppStore(state => state.categories);
+  const pin = useAppStore(state => state.pin);
+  const setLocked = useAppStore(state => state.setLocked);
+  const user = useAppStore(state => state.user);
   
+  useTaskNotifications();
+
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   
   const [showSettings, setShowSettings] = useState(false);
   const [showDocs, setShowDocs] = useState(false);
   const [showAddApp, setShowAddApp] = useState(false);
+  const [showTasks, setShowTasks] = useState(false);
 
   const filteredApps = apps.filter(app => {
     const matchesSearch = app.name.toLowerCase().includes(search.toLowerCase());
@@ -61,6 +71,9 @@ export default function Dashboard() {
           </div>
 
           <div className="flex items-center space-x-2 sm:space-x-4">
+            <button onClick={() => setShowTasks(true)} className="p-2 text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100 transition-colors" title="Tasks">
+              <CheckSquare className="w-5 h-5" />
+            </button>
             <button onClick={handleAuth} className="p-2 text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100 transition-colors" title={user ? 'Sign Out' : 'Sign In'}>
               {user ? <LogOut className="w-5 h-5" /> : <LogIn className="w-5 h-5" />}
             </button>
@@ -123,6 +136,8 @@ export default function Dashboard() {
       {showSettings && <SettingsModal onClose={() => setShowSettings(false)} />}
       {showDocs && <DocsModal onClose={() => setShowDocs(false)} />}
       {showAddApp && <AddAppModal onClose={() => setShowAddApp(false)} />}
+      {showTasks && <TasksModal onClose={() => setShowTasks(false)} />}
+      <UpdatePrompt />
     </div>
   );
 }

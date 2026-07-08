@@ -1,0 +1,18 @@
+              <button
+                onClick={async () => {
+                  const user = auth.currentUser;
+                  if (user) {
+                    try {
+                      const docRef = doc(db, 'users', user.uid);
+                      await deleteDoc(docRef);
+                      // await signOut(auth); // Optional, maybe not needed if they just wanted to clear data
+                    } catch (e) {
+                      console.error("Failed to delete from Firebase", e);
+                    }
+                  }
+                  clearAllData();
+                  setShowDeleteConfirm(false);
+                  onClose();
+                }}
+                className="flex-1 px-4 py-2 bg-red-600 hover:bg-red-700 text-white font-medium rounded-lg transition-colors"
+              >

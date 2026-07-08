@@ -4,7 +4,7 @@ import { auth, db } from '../lib/firebase';
 import { useAppStore } from '../store';
 
 export function useFirebaseSync() {
-  const { apps, categories, setApps, setCategories, setUser } = useAppStore();
+  const { apps, categories, taskCategories, tasks, setApps, setCategories, setTaskCategories, setTasks, setUser } = useAppStore();
 
   useEffect(() => {
     let unsubscribe = auth.onAuthStateChanged(async (user) => {
@@ -18,6 +18,8 @@ export function useFirebaseSync() {
             const data = docSnap.data();
             if (data.apps && data.apps.length > 0) setApps(data.apps);
             if (data.categories && data.categories.length > 0) setCategories(data.categories);
+            if (data.taskCategories && data.taskCategories.length > 0) setTaskCategories(data.taskCategories);
+            if (data.tasks && data.tasks.length > 0) setTasks(data.tasks);
           }
         } catch (e) {
           console.error("Firebase read error:", e);
@@ -28,14 +30,14 @@ export function useFirebaseSync() {
     });
 
     return () => unsubscribe();
-  }, [setApps, setCategories, setUser]);
+  }, [setApps, setCategories, setTaskCategories, setTasks, setUser]);
 
-  // Sync data whenever apps or categories change
+  // Sync data whenever apps, categories, taskCategories or tasks change
   useEffect(() => {
     const user = auth.currentUser;
     if (user) {
       const docRef = doc(db, 'users', user.uid);
-      setDoc(docRef, { apps, categories }, { merge: true }).catch(console.error);
+      setDoc(docRef, { apps, categories, taskCategories, tasks }, { merge: true }).catch(console.error);
     }
-  }, [apps, categories]);
+  }, [apps, categories, taskCategories, tasks]);
 }
