@@ -18,6 +18,13 @@ export interface Category {
   name: string;
 }
 
+export interface RssFeed {
+  id: string;
+  name: string;
+  url: string;
+  createdAt: number;
+}
+
 export type TaskPriority = 'low' | 'medium' | 'high';
 
 export interface TaskItem {
@@ -36,6 +43,7 @@ interface AppStore {
   categories: Category[];
   taskCategories: Category[];
   tasks: TaskItem[];
+  rssFeeds: RssFeed[];
   pin: string | null;
   isLocked: boolean;
   theme: 'light' | 'dark';
@@ -65,13 +73,18 @@ interface AppStore {
   setTheme: (theme: 'light' | 'dark') => void;
   setLanguage: (lang: 'de' | 'en' | 'tr') => void;
   
-  setUser: (user: { uid: string; email: string | null } | null) => void; clearAllData: () => void;
+  setUser: (user: { uid: string; email: string | null } | null) => void;
+  clearAllData: () => void;
+
+  setRssFeeds: (feeds: RssFeed[]) => void;
+  addRssFeed: (feed: RssFeed) => void;
+  removeRssFeed: (id: string) => void;
 }
 
 export const useAppStore = create<AppStore>()(
   persist(
     (set) => ({
-      apps: [],
+      apps: [{ id: "ai-studio-app-1", name: "Wörterbuch", url: "https://ai.studio/apps/0cf58871-6285-4432-9b04-a3b8a7c00b3d?fullscreenApplet=true", categoryId: "1", iconName: "Book", size: "1x1", createdAt: Date.now() }],
       categories: [
         { id: '1', name: 'Productivity' },
         { id: '2', name: 'Social' },
@@ -82,14 +95,18 @@ export const useAppStore = create<AppStore>()(
         { id: 't2', name: 'Personal' }
       ],
       tasks: [],
+      rssFeeds: [],
       pin: null,
       isLocked: false,
       theme: 'dark',
       language: 'de',
       user: null,
       
-      setApps: (apps) => set({ apps }),
-      addApp: (app) => set((state) => ({ apps: [...state.apps, app] })),
+      setApps: (apps) => set({ apps: apps.filter((app, index, self) => index === self.findIndex((a) => a.id === app.id)) }),
+      addApp: (app) => set((state) => {
+        if (state.apps.some(a => a.id === app.id)) return state;
+        return { apps: [...state.apps, app] };
+      }),
       updateApp: (id, updatedApp) => set((state) => ({
         apps: state.apps.map(a => a.id === id ? { ...a, ...updatedApp } : a)
       })),
@@ -124,7 +141,14 @@ export const useAppStore = create<AppStore>()(
       setTheme: (theme) => set({ theme }),
       setLanguage: (language) => set({ language }),
       
-      setUser: (user) => set({ user }), clearAllData: () => set({ apps: [], categories: [{ id: "1", name: "Productivity" }, { id: "2", name: "Social" }, { id: "3", name: "Entertainment" }], taskCategories: [{ id: "t1", name: "Work" }, { id: "t2", name: "Personal" }], tasks: [], pin: null, isLocked: false, theme: "dark", language: "de" })
+      setUser: (user) => set({ user }),
+      clearAllData: () => set({ apps: [{ id: "ai-studio-app-1", name: "Wörterbuch", url: "https://ai.studio/apps/0cf58871-6285-4432-9b04-a3b8a7c00b3d?fullscreenApplet=true", categoryId: "1", iconName: "Book", size: "1x1", createdAt: Date.now() }], categories: [{ id: "1", name: "Productivity" }, { id: "2", name: "Social" }, { id: "3", name: "Entertainment" }], taskCategories: [{ id: "t1", name: "Work" }, { id: "t2", name: "Personal" }], tasks: [], rssFeeds: [], pin: null, isLocked: false, theme: "dark", language: "de" }),
+
+      setRssFeeds: (rssFeeds) => set({ rssFeeds }),
+      addRssFeed: (feed) => set((state) => ({ rssFeeds: [...state.rssFeeds, feed] })),
+      removeRssFeed: (id) => set((state) => ({
+        rssFeeds: state.rssFeeds.filter(f => f.id !== id)
+      }))
     }),
     {
       name: 'app-library-storage',

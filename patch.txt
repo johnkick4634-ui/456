@@ -1,36 +1,15 @@
-      </div>
-
-      {showDeleteConfirm && (
-        <div className="absolute inset-0 bg-white/80 dark:bg-gray-900/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-gray-800 w-full max-w-sm rounded-xl shadow-2xl border border-gray-100 dark:border-gray-700 p-6 flex flex-col items-center text-center">
-            <div className="w-12 h-12 bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-500 rounded-full flex items-center justify-center mb-4">
-              <AlertTriangle className="w-6 h-6" />
-            </div>
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-2">{t("deleteAllData")}</h3>
-            <p className="text-gray-500 dark:text-gray-400 text-sm mb-6">
-              {t("deleteAllDataConfirm")}
-            </p>
-            <div className="flex gap-3 w-full">
-              <button
-                onClick={() => setShowDeleteConfirm(false)}
-                className="flex-1 px-4 py-2 bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-900 dark:text-gray-100 font-medium rounded-lg transition-colors"
-              >
-                {t("cancel")}
-              </button>
-              <button
-                onClick={() => {
-                  clearAllData();
-                  setShowDeleteConfirm(false);
-                  onClose();
-                }}
-                className="flex-1 px-4 py-2 bg-red-600 hover:bg-red-700 text-white font-medium rounded-lg transition-colors"
-              >
-                {t("deleteAllData")}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
+  const addApp = useAppStore(state => state.addApp);
+  
+  React.useEffect(() => {
+    if (!apps.some(a => a.url.includes("0cf58871-6285-4432-9b04-a3b8a7c00b3d"))) {
+      addApp({
+        id: "ai-studio-app-1",
+        name: "AI Studio App",
+        url: "https://ai.studio/apps/0cf58871-6285-4432-9b04-a3b8a7c00b3d?fullscreenApplet=true",
+        categoryId: "1",
+        iconName: "AppWindow",
+        size: "1x1",
+        createdAt: Date.now()
+      });
+    }
+  }, [apps, addApp]);

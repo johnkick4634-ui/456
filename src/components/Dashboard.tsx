@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Search, Plus, Settings, FileText, Lock, LogIn, LogOut, CheckSquare } from 'lucide-react';
+import { Search, Plus, Settings, FileText, Lock, LogIn, LogOut, CheckSquare, Rss } from 'lucide-react';
 import { useAppStore } from '../store';
 import Widget from './Widget';
 import SettingsModal from './SettingsModal';
 import DocsModal from './DocsModal';
 import AddAppModal from './AddAppModal';
 import TasksModal from './TasksModal';
+import RssModal from './RssModal';
 import UpdatePrompt from './UpdatePrompt';
 import { auth } from '../lib/firebase';
 import { GoogleAuthProvider, signInWithPopup, signOut } from 'firebase/auth';
@@ -29,8 +30,11 @@ export default function Dashboard() {
   const [showDocs, setShowDocs] = useState(false);
   const [showAddApp, setShowAddApp] = useState(false);
   const [showTasks, setShowTasks] = useState(false);
+  const [showRss, setShowRss] = useState(false);
 
-  const filteredApps = apps.filter(app => {
+  const filteredApps = apps
+    .filter((app, index, self) => index === self.findIndex((a) => a.id === app.id))
+    .filter(app => {
     const matchesSearch = app.name.toLowerCase().includes(search.toLowerCase());
     const matchesCategory = selectedCategory ? app.categoryId === selectedCategory : true;
     return matchesSearch && matchesCategory;
@@ -71,6 +75,9 @@ export default function Dashboard() {
           </div>
 
           <div className="flex items-center space-x-2 sm:space-x-4">
+            <button onClick={() => setShowRss(true)} className="p-2 text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100 transition-colors" title="RSS Feeds">
+              <Rss className="w-5 h-5" />
+            </button>
             <button onClick={() => setShowTasks(true)} className="p-2 text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100 transition-colors" title="Tasks">
               <CheckSquare className="w-5 h-5" />
             </button>
@@ -137,6 +144,7 @@ export default function Dashboard() {
       {showDocs && <DocsModal onClose={() => setShowDocs(false)} />}
       {showAddApp && <AddAppModal onClose={() => setShowAddApp(false)} />}
       {showTasks && <TasksModal onClose={() => setShowTasks(false)} />}
+      {showRss && <RssModal onClose={() => setShowRss(false)} />}
       <UpdatePrompt />
     </div>
   );

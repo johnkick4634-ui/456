@@ -10,7 +10,7 @@ import { db, auth } from "../lib/firebase";
 
 export default function SettingsModal({ onClose }: { onClose: () => void }) {
   const { t, i18n } = useTranslation();
-  const { theme, setTheme, language, setLanguage, pin, setPin, apps, clearAllData } = useAppStore();
+  const { theme, setTheme, language, setLanguage, pin, setPin, apps, clearAllData, addApp, removeApp } = useAppStore();
   const [newPin, setNewPin] = useState(""); 
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   
@@ -169,6 +169,45 @@ export default function SettingsModal({ onClose }: { onClose: () => void }) {
                 className="flex-1 flex items-center justify-center space-x-2 bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-900 dark:text-gray-100 py-3 rounded-xl transition-colors font-medium"
               >
                 <Download className="w-4 h-4" /> <span>PDF</span>
+              </button>
+            </div>
+          </div>
+          
+          {/* Integrations */}
+          <div className="space-y-4 pt-4 border-t border-gray-100 dark:border-gray-700">
+            <h3 className="text-sm font-medium text-gray-500 uppercase tracking-wider">
+              {t("integrations", "Integrations")}
+            </h3>
+            <div className="flex items-center justify-between bg-gray-50 dark:bg-gray-700/50 p-4 rounded-xl">
+              <div>
+                <span className="font-medium text-gray-900 dark:text-gray-100 block">
+                  Wörterbuch
+                </span>
+                <span className="text-xs text-gray-500">{t("dictionaryApp", "Dictionary App")}</span>
+              </div>
+              <button
+                onClick={() => {
+                  if (apps.some(a => a.id === "ai-studio-app-1")) {
+                    removeApp("ai-studio-app-1");
+                  } else {
+                    addApp({
+                      id: "ai-studio-app-1",
+                      name: "Wörterbuch",
+                      url: "https://ai.studio/apps/0cf58871-6285-4432-9b04-a3b8a7c00b3d?fullscreenApplet=true",
+                      categoryId: "1",
+                      iconName: "Book",
+                      size: "1x1",
+                      createdAt: Date.now()
+                    });
+                  }
+                }}
+                className={`px-4 py-2 rounded-lg font-medium transition-colors ${
+                  apps.some(a => a.id === "ai-studio-app-1")
+                    ? "bg-red-100 text-red-600 hover:bg-red-200 dark:bg-red-900/30 dark:hover:bg-red-900/50 dark:text-red-400"
+                    : "bg-blue-100 text-blue-600 hover:bg-blue-200 dark:bg-blue-900/30 dark:hover:bg-blue-900/50 dark:text-blue-400"
+                }`}
+              >
+                {apps.some(a => a.id === "ai-studio-app-1") ? t("deactivate", "Deactivate") : t("activate", "Activate")}
               </button>
             </div>
           </div>
